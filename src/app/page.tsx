@@ -1,21 +1,46 @@
 'use client';
 
-import { Button } from '@/components';
-import Input from '@/components/input';
+import { Button, Input } from '@/components';
+
 import { useSystemAccessForm } from '@/hooks';
+import { getUserInformation } from '@/services/inaturalist';
+import { useMutation } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 const HomePage = () => {
   const router = useRouter();
 
+  const mutation = useMutation<unknown, AxiosError, string>({
+    mutationFn: async (username: string) => getUserInformation(username)
+  });
+
   const {
     register,
     handleSubmit: onSubmit,
-    formState: { errors }
+    formState: { errors },
+    setError
   } = useSystemAccessForm();
 
   const handleSubmit = onSubmit(data => {
-    router.push('/dashboard?username=' + encodeURIComponent(data.username));
+    mutation.mutate(data.username, {
+      onSuccess: () => {
+        router.push(`/dashboard/${encodeURIComponent(data.username)}`);
+      },
+      onError: error => {
+        if (error.status === 404) {
+          setError('username', {
+            type: 'manual',
+            message: 'User not found. Use a valid username.'
+          });
+        }
+
+        toast.error(
+          'An error occurred while fetching user information. Try again later.'
+        );
+      }
+    });
   });
 
   return (
@@ -49,8 +74,8 @@ const HomePage = () => {
             {...register('username')}
           />
 
-          <Button className="mt-6" type="submit">
-            Access System
+          <Button className="mt-6" type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Loading...' : 'Access system'}
           </Button>
           <hr className="bg-border w-full h-px my-6" />
           <div className="flex gap-2 items-baseline">

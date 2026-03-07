@@ -1,0 +1,16 @@
+meta {
+  name: user-information
+  type: http
+  seq: 2
+}
+
+get {
+  url: https://api.inaturalist.org/v1/users/szt_angel
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

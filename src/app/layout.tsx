@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist_Mono } from 'next/font/google';
 import './globals.css';
+import { GlobalProviders } from '@/components';
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     'An application that uses the INaturalist database to provide wildlife insights.'
 };
 
-export default function RootLayout({
+export default function MainLayout({
   children
 }: Readonly<{
   children: React.ReactNode;
@@ -21,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistMono.variable} antialiased font-mono`}>
-        {children}
+        <GlobalProviders>{children}</GlobalProviders>
       </body>
     </html>
   );
